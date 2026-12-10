@@ -496,6 +496,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 return rtlAppGrid;
             }
 
+            @Override
+            protected void calculateExtraLayoutSpace(@NonNull RecyclerView.State state, @NonNull int[] extraLayoutSpace) {
+                extraLayoutSpace[0] = 0;
+                extraLayoutSpace[1] = getHeight();
+            }
+
             /**
              * Every "bring this tile on screen" scroll lands here, both RecyclerView's own on focus and
              * onTileFocused's. The stock version treats the grid's top padding as the visible top, but that
@@ -565,7 +571,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             int inner = (r - l) - grid.getPaddingLeft() - grid.getPaddingRight();
             int tileW = AppAdapter.tileWidthPx(inner, h, COLUMNS, rowsBelowDock, cfg.dockTitle, cfg.dockRow, density);
             int itemH = AppAdapter.itemHeightPx(AppAdapter.tileHeightPx(tileW), density);
-            int dockRow = itemH + (int) (AppAdapter.DOCK_EXTRA_DP * density);   // item height plus DockDecoration offsets
+            int tileH = AppAdapter.tileHeightPx(tileW);
+            int dockRow = tileH + (int) (AppAdapter.DOCK_EXTRA_DP * density);
             int gridRows = itemH * rowsBelowDock;
             // Keep the hero below the header when the library is enabled on a short screen,
             // even when the theme requests an extra visible row below the dock.
