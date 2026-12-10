@@ -10,28 +10,37 @@ final class WeatherReading {
     final double tempC;
     final int weatherCode;
     final boolean isDay;
+    final int aqi;
     final long observedAtMs;
     final long fetchedAtMs;
 
     private WeatherReading(String city, double tempC, int weatherCode, boolean isDay,
-            long observedAtMs, long fetchedAtMs) {
+            int aqi, long observedAtMs, long fetchedAtMs) {
         this.city = city;
         this.tempC = tempC;
         this.weatherCode = weatherCode;
         this.isDay = isDay;
+        this.aqi = aqi;
         this.observedAtMs = observedAtMs;
         this.fetchedAtMs = fetchedAtMs;
     }
 
     /** Null means invalid or too old; a missing value must never become invented weather. */
     static WeatherReading create(String city, double tempC, int weatherCode, boolean isDay,
-            long observedAtMs, long fetchedAtMs, long now) {
+            int aqi, long observedAtMs, long fetchedAtMs, long now) {
         if (city == null || city.trim().isEmpty() || city.trim().length() > 120
                 || !Double.isFinite(tempC) || tempC < -100 || tempC > 70
                 || weatherCode < 0 || weatherCode > 999) return null;
         WeatherReading reading = new WeatherReading(city.trim(), tempC, weatherCode, isDay,
-                observedAtMs, fetchedAtMs);
+                aqi, observedAtMs, fetchedAtMs);
         return reading.isUsable(now) ? reading : null;
+    }
+
+    boolean hasAqi() { return aqi >= 0; }
+
+    String aqiLabel() {
+        if (aqi < 0) return "";
+        return "AQI " + aqi;
     }
 
     boolean isFresh(long now) {

@@ -632,7 +632,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             open(systemIntent(Settings.ACTION_WIFI_SETTINGS));
             return true;
         });
-        btnSettings.setOnClickListener(v -> open(systemIntent(Settings.ACTION_SETTINGS)));
+        btnSettings.setOnClickListener(v -> showSettingsMenu());
         btnReorder = findViewById(R.id.btnReorder);
         btnReorder.setOnClickListener(v -> showNumberedAppOrder());
         btnReorder.setTooltipText(getString(R.string.numbered_order_title));
@@ -653,7 +653,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             makeIconOnly((TextView) btnSettings);
         }
         btnSettings.setOnLongClickListener(v -> {
-            showSettingsMenu();
+            open(systemIntent(Settings.ACTION_SETTINGS));
             return true;
         });
 
@@ -1576,6 +1576,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         appLibrary.onPresenting(() -> libraryBackdrop.suppress(View.INVISIBLE));
         openPopup = appLibrary.popup;
         appLibrary.show();
+    }
+
+    @Override
+    public void onTileLongPressed(int position) {
+        if (!reordering) {
+            if (!beginReorder()) return;
+            focusTile(position);
+            Toast.makeText(this, R.string.reorder_hint, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -3012,6 +3021,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
         addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
+        addSettingsMenuRow(rows, popup, R.string.full_settings, () -> open(systemIntent(Settings.ACTION_SETTINGS)));
         addSettingsMenuRow(rows, popup, R.string.change_theme, () -> {
             dismissCustomizationDialog();
             customizationDialog = ThemePicker.show(this, this::recreate);
@@ -3019,7 +3029,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         addSettingsMenuRow(rows, popup, R.string.numbered_order_title, this::showNumberedAppOrder);
         addSettingsMenuRow(rows, popup, weatherEnabled() ? R.string.weather_disable : R.string.weather_enable,
                 this::toggleWeather);
-        addSettingsMenuRow(rows, popup, R.string.weather_source_title, this::showWeatherSource);
         if (moduleCards) addSettingsMenuRow(rows, popup, R.string.module_cards, this::showModuleCards);
         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);

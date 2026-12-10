@@ -21,7 +21,7 @@
     <string name="offline">Offline</string>
     <string name="not_available">Not available on this TV</string>
     <string name="cant_open">Can\'t open %1$s</string>
-    <string name="date_format">EEEE  d MMMM</string>
+    <string name="date_format">EEEE, MMMM d</string>
     <!-- Date next to the clock on Home; a locale can split it over two lines with \n. -->
     <string name="date_format_home" translatable="false">@string/date_format</string>
     <string name="shamsi_month_farvardin">Farvardin</string>
@@ -144,4 +144,5 @@
     <string name="icon_background_opacity" translatable="false">Icon background opacity</string>
     <string name="icon_background_opacity_state" translatable="false">Icon background opacity: %1$d%%</string>
     <string name="public_weather_photos_hint" translatable="false">Add photos in Pictures/SwiftOS/Weather. Allow photo access to see them here.</string>
+    <string name="full_settings">Full settings</string>
 </resources>

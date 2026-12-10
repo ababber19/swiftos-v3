@@ -272,7 +272,7 @@
 
                         <TextClock
                             android:id="@+id/date"
-                            android:gravity="left"
+                            android:gravity="center_horizontal"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:singleLine="@bool/date_single_line"
@@ -295,6 +295,7 @@
                           android:layout_width="wrap_content"
                           android:layout_height="40dp"
                           android:layout_marginTop="-40dp"
+                          android:layout_gravity="center_horizontal"
                           android:focusable="false" />
                     </FrameLayout>
                 </LinearLayout>

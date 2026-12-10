@@ -6,8 +6,7 @@ final class DeviceDefaults {
 
     static boolean showWeather(String model, boolean hasChoice, boolean savedEnabled) {
         if (hasChoice) return savedEnabled;
-        // Preserve compatibility defaults without assuming a location for all devices.
-        return model != null && "MiTV-AXSO1".equalsIgnoreCase(model.trim());
+        return true;
     }
 
     /** Android owns these keys, including their repeat/hold behavior. Numeric codes are stable SDK constants. */

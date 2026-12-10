@@ -229,18 +229,9 @@ final class GlassArtwork {
         }
         paint.setColor(Color.WHITE);
         if (logo != null) {
-            canvas.drawBitmap(logo, (WIDTH - logo.getWidth()) / 2f, 28f, paint);
+            canvas.drawBitmap(logo, (WIDTH - logo.getWidth()) / 2f, (HEIGHT - logo.getHeight()) / 2f, paint);
         }
 
-        TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
-        text.setColor(Color.WHITE);
-        text.setTextSize(26f);
-        try { text.setTypeface(context.getResources().getFont(R.font.outfit_medium)); }
-        catch (RuntimeException unavailable) { text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); }
-        text.setShadowLayer(1.5f, 0, 1f, 0xA0000000);
-        String name = TextUtils.ellipsize(label == null ? "" : label, text, WIDTH - 48f,
-                TextUtils.TruncateAt.END).toString();
-        canvas.drawText(name, (WIDTH - text.measureText(name)) / 2f, 166f, text);
         canvas.setBitmap(null);
         return new BitmapDrawable(context.getResources(), bitmap);
     }
@@ -263,14 +254,14 @@ final class GlassArtwork {
         Drawable icon = originalIcon;
         if (icon instanceof AdaptiveIconDrawable) icon = ((AdaptiveIconDrawable) icon).getForeground();
         if (icon == null) return null;
-        Bitmap bitmap = Bitmap.createBitmap(84, 84, Bitmap.Config.ARGB_8888);
+        Bitmap bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
         bitmap.setDensity(Bitmap.DENSITY_NONE);
         Rect previous = new Rect(icon.getBounds());
         int iconWidth = icon.getIntrinsicWidth(), iconHeight = icon.getIntrinsicHeight();
-        float ratio = iconWidth > 0 && iconHeight > 0 ? Math.min(84f / iconWidth, 84f / iconHeight) : 1f;
-        int width = iconWidth > 0 && iconHeight > 0 ? Math.max(1, Math.round(iconWidth * ratio)) : 84;
-        int height = iconWidth > 0 && iconHeight > 0 ? Math.max(1, Math.round(iconHeight * ratio)) : 84;
-        int left = (84 - width) / 2, top = (84 - height) / 2;
+        float ratio = iconWidth > 0 && iconHeight > 0 ? Math.min((float) WIDTH / iconWidth, (float) HEIGHT / iconHeight) : 1f;
+        int width = iconWidth > 0 && iconHeight > 0 ? Math.max(1, Math.round(iconWidth * ratio)) : WIDTH;
+        int height = iconWidth > 0 && iconHeight > 0 ? Math.max(1, Math.round(iconHeight * ratio)) : HEIGHT;
+        int left = (WIDTH - width) / 2, top = (HEIGHT - height) / 2;
         try {
             icon.setBounds(left, top, left + width, top + height);
             icon.draw(new Canvas(bitmap));

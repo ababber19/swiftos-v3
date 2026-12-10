@@ -185,9 +185,10 @@ final class WeatherController implements AutoCloseable {
                     || seconds != Math.rint(seconds) || seconds <= 0 || seconds > Long.MAX_VALUE / 1000L) {
                 throw new IOException("Invalid weather fields");
             }
+            int aqi = fetchAqi();
             long now = System.currentTimeMillis();
             WeatherReading result = WeatherReading.create(city, current.getDouble("temperature_2m"),
-                    (int) code, day == 1, (long) seconds * 1000L, now, now);
+                    (int) code, day == 1, aqi, (long) seconds * 1000L, now, now);
             if (result == null) throw new IOException("Invalid weather reading");
             return result;
         } finally {
@@ -196,11 +197,46 @@ final class WeatherController implements AutoCloseable {
         }
     }
 
+    private int fetchAqi() {
+        HttpsURLConnection aqiConn = null;
+        try {
+            URL aqiUrl = new URL(endpoint.toString()
+                    .replace("api.open-meteo.com/v1/forecast", "air-quality-api.open-meteo.com/v1/air-quality")
+                    .replaceAll("&current=[^&]+", "&current=us_aqi")
+                    .replace("&temperature_unit=celsius", "")
+                    .replace("&timeformat=unixtime", ""));
+            aqiConn = (HttpsURLConnection) aqiUrl.openConnection();
+            aqiConn.setConnectTimeout(TIMEOUT_MS);
+            aqiConn.setReadTimeout(TIMEOUT_MS);
+            aqiConn.setInstanceFollowRedirects(false);
+            aqiConn.setRequestProperty("Accept", "application/json");
+            if (aqiConn.getResponseCode() != HttpsURLConnection.HTTP_OK) return -1;
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream(1024);
+            try (InputStream input = aqiConn.getInputStream()) {
+                byte[] chunk = new byte[1024];
+                int length;
+                while ((length = input.read(chunk)) != -1) {
+                    if (bytes.size() + length > MAX_BYTES) return -1;
+                    bytes.write(chunk, 0, length);
+                }
+            }
+            JSONObject current = new JSONObject(bytes.toString(StandardCharsets.UTF_8.name())).getJSONObject("current");
+            double val = current.getDouble("us_aqi");
+            if (!Double.isFinite(val) || val < 0 || val > 500) return -1;
+            return (int) Math.round(val);
+        } catch (Exception ignored) {
+            return -1;
+        } finally {
+            if (aqiConn != null) aqiConn.disconnect();
+        }
+    }
+
     private WeatherReading readCache() {
         try {
             if (!cacheKey.equals(cache.getString("location", ""))) return null;
             return WeatherReading.create(city, Double.parseDouble(cache.getString("temperature", "NaN")),
                     cache.getInt("code", -1), cache.getBoolean("day", true),
+                    cache.getInt("aqi", -1),
                     cache.getLong("observed", 0), cache.getLong("fetched", 0), System.currentTimeMillis());
         } catch (RuntimeException malformed) {
             return null;
@@ -210,6 +246,7 @@ final class WeatherController implements AutoCloseable {
     private void writeCache(WeatherReading value) {
         cache.edit().putString("location", cacheKey).putString("temperature", Double.toString(value.tempC))
                 .putInt("code", value.weatherCode).putBoolean("day", value.isDay)
+                .putInt("aqi", value.aqi)
                 .putLong("observed", value.observedAtMs).putLong("fetched", value.fetchedAtMs).apply();
     }
 

@@ -20,6 +20,7 @@ public final class WeatherWidget extends LinearLayout {
     private final TextView city;
     private final TextView temperature;
     private final TextView condition;
+    private final TextView aqiLabel;
     private final WeatherIconDrawable icon = new WeatherIconDrawable();
     private final LinearLayout pill;
     private TextView dateAnchor;
@@ -50,7 +51,7 @@ public final class WeatherWidget extends LinearLayout {
         pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setPadding(dp(9), 0, dp(9), 0);
         pill.setBackground(new GlassMaterialDrawable(context, 18));
-        addView(pill, new LayoutParams(LayoutParams.MATCH_PARENT, dp(28)));
+        addView(pill, new LayoutParams(LayoutParams.WRAP_CONTENT, dp(28)));
 
         ImageView image = new ImageView(context);
         image.setImageDrawable(icon);
@@ -72,6 +73,11 @@ public final class WeatherWidget extends LinearLayout {
         LayoutParams conditionParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         conditionParams.leftMargin = dp(8);
         pill.addView(condition, conditionParams);
+
+        aqiLabel = label(10f, R.font.outfit_medium, 0xBBFFFFFF);
+        LayoutParams aqiParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        aqiParams.leftMargin = dp(10);
+        pill.addView(aqiLabel, aqiParams);
         setWeather(null);
     }
 
@@ -101,8 +107,6 @@ public final class WeatherWidget extends LinearLayout {
             }
         }
         // Labels keep one fixed size; only a very long condition may ellipsize at this width limit.
-        if (dateWidth > 0f) maximum = Math.min(maximum, Math.round(dateWidth * 1.10f));
-        else maximum = Math.min(maximum, dp(212));
         super.onMeasure(MeasureSpec.makeMeasureSpec(Math.max(0, maximum), MeasureSpec.AT_MOST), heightMeasureSpec);
     }
 
@@ -111,6 +115,7 @@ public final class WeatherWidget extends LinearLayout {
             city.setText(R.string.weather_city);
             temperature.setText("—°C");
             condition.setText(R.string.weather_unavailable);
+            aqiLabel.setText("");
             icon.setWeather("cloud", true);
             pill.setAlpha(0.6f);
             pill.setContentDescription(getContext().getString(R.string.weather_unavailable_description));
@@ -120,6 +125,7 @@ public final class WeatherWidget extends LinearLayout {
         city.setText(reading.city);
         temperature.setText(reading.formattedTemperature());
         condition.setText(fresh ? reading.condition() : getContext().getString(R.string.weather_cached));
+        aqiLabel.setText(reading.hasAqi() ? reading.aqiLabel() : "");
         icon.setWeather(reading.iconKind(), reading.isDay);
         pill.setAlpha(fresh ? 1f : 0.7f);
         String updated = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(reading.observedAtMs));
