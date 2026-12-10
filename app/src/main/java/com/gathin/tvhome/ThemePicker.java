@@ -50,14 +50,14 @@ final class ThemePicker {
     private static final int IMAGE_LIMIT = 16 * 1024 * 1024;
     private static final Object APPLY_LOCK = new Object();
     static final Preset[] PRESETS = {
+            new Preset("Sunset Glass", "sunset.jpg", "#160E22", 8, 0xFFB77FBD, 0xFF3C315B),
+            new Preset("Ocean Glass", "ocean.jpg", "#07121D", 12, 0xFF3995AF, 0xFFDFA565),
+            new Preset("Valley Glass", "valley.jpg", "#0D1614", 12, 0xFFB38B52, 0xFF45675A),
+            new Preset("Frost Glass", "frost.jpg", "#0C1420", 8, 0xFFA898B8, 0xFF263048),
+            new Preset("Dune Glass", "dune.png", "#0F1428", 6, 0xFFD4A06A, 0xFF2E3860),
             new Preset("Aurora Glass", "aurora.jpg", "#070A14", 0, 0xFF5267C8, 0xFFB67AB5),
             new Preset("Midnight Glass", null, "#080D19", 0, 0xFF263249, 0xFF080D19),
-            new Preset("Ocean Glass", "ocean.jpg", "#07121D", 12, 0xFF3995AF, 0xFFDFA565),
-            new Preset("Sunset Glass", "sunset.jpg", "#160E22", 8, 0xFFB77FBD, 0xFF3C315B),
-            new Preset("Valley Glass", "valley.jpg", "#0D1614", 12, 0xFFB38B52, 0xFF45675A),
-            new Preset("Liquid Glass", "liquid.png", "#040917", 8, 0xFF182C54, 0xFF6A5EA9),
-            new Preset("Dune Glass", "dune.png", "#0F1428", 6, 0xFFD4A06A, 0xFF2E3860),
-            new Preset("Frost Glass", "frost.jpg", "#0C1420", 8, 0xFFA898B8, 0xFF263048)
+            new Preset("Liquid Glass", "liquid.png", "#040917", 8, 0xFF182C54, 0xFF6A5EA9)
     };
 
     static Preset findPreset(String label) {
