@@ -61,6 +61,8 @@ import android.view.View;
 import android.view.SoundEffectConstants;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.transition.TransitionManager;
+import android.transition.AutoTransition;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.AnimationUtils;
@@ -648,6 +650,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         iconOnlyButtons = cfg.iconOnlyButtons;
         wifiIconOnly = iconOnlyButtons && cfg.wifiLabelWidth <= 0;
         if (iconOnlyButtons) {
+            makeIconOnly((TextView) btnInputs);
             if (cfg.wifiLabelWidth > 0) btnWifi.setMaxWidth(Math.round(cfg.wifiLabelWidth * density));
             else makeIconOnly(btnWifi);
             makeIconOnly((TextView) btnSettings);
@@ -687,9 +690,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             control.setBackground(glassControlBackground());
             control.setPadding(l, t, r, b);
         }
+        ViewGroup topButtons = findViewById(R.id.topButtons);
+        AutoTransition pillTransition = new AutoTransition();
+        pillTransition.setDuration(120);
         for (View button : new View[]{btnInputs, btnWifi, btnReorder, btnLibraryTop, btnTheme, btnSettings}) {
-            button.setOnFocusChangeListener((view, focused) ->
-                    ControlMotion.headerFocus(view, focused, animations, reducedMotion, advancedEffects));
+            boolean isWifi = button == btnWifi;
+            boolean expand = iconOnlyButtons;
+            button.setOnFocusChangeListener((view, focused) -> {
+                ControlMotion.headerFocus(view, focused, animations, reducedMotion, advancedEffects);
+                if (expand && view instanceof TextView && view.getContentDescription() != null) {
+                    TransitionManager.beginDelayedTransition(topButtons, pillTransition);
+                    if (focused) {
+                        restoreLabel((TextView) view);
+                        if (isWifi) { wifiIconOnly = false; updateWifiLabel(); }
+                    } else {
+                        if (isWifi) wifiIconOnly = true;
+                        makeIconOnly((TextView) view);
+                    }
+                }
+            });
         }
         if (festive) applyFestiveSkin((TextView) btnInputs, (TextView) btnSettings);
 
@@ -2519,19 +2538,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // With a VPN app configured, a VPN that is down matters too: show a red "VPN off" capsule then.
         boolean vpnDown = !vpn && online && !vpnApp.isEmpty();
         if (vpn || vpnDown) {
-            // Network name, then the green lock-and-VPN (or red "VPN off") capsule drawn in place of the word.
             String badge = getString(vpn ? R.string.vpn : R.string.vpn_off);
-            VpnBadge span = new VpnBadge(vpn ? getDrawable(R.drawable.ic_lock) : null, density);
-            // The pill has a maximum width and ellipsizes at the end, which would cut the badge off after
-            // a long network name, so shorten the name to whatever room the badge leaves. The total paddings
-            // include the Wi-Fi icon.
+            VpnBadge span = new VpnBadge(getDrawable(R.drawable.ic_lock), density, vpn, true);
             TextPaint paint = btnWifi.getPaint();
             float room = btnWifi.getMaxWidth() - btnWifi.getTotalPaddingStart() - btnWifi.getTotalPaddingEnd()
                     - span.getSize(paint, badge, 0, badge.length(), null) - paint.measureText(" ") - 2 * density;
             String name = TextUtils.ellipsize(text, paint, Math.max(0, room), TextUtils.TruncateAt.END).toString();
-            // A long badge ("VPN отключён") can leave room for a stub like "MT…", which says nothing and, after
-            // rounding, can push the badge itself out of the pill. Show the badge alone then.
-            // The space stays even then: a line holding only the span gets no font metrics and collapses.
             text = name.length() < text.length() && name.length() < 5 ? "" : name;
             SpannableString label = new SpannableString(text + " " + badge);
             label.setSpan(span, text.length() + 1, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -2566,13 +2578,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Turns a labelled top pill into the round TopButtonIcon shape: no text, the icon centred by even padding. */
     private void makeIconOnly(TextView pill) {
-        pill.setContentDescription(pill.getText());
+        if (pill.getText() != null && pill.getText().length() > 0) {
+            pill.setContentDescription(pill.getText());
+        }
         pill.setText(null);
         pill.setMaxWidth(Integer.MAX_VALUE);
         int pad = Math.round(10 * density);
         pill.setPaddingRelative(pad, 0, pad, 0);
         pill.setCompoundDrawablePadding(0);
         pill.getLayoutParams().width = Math.round(42 * density);
+    }
+
+    /** Expands an icon-only pill back to its labelled shape, restoring the text from contentDescription. */
+    private void restoreLabel(TextView pill) {
+        CharSequence label = pill.getContentDescription();
+        if (label == null) return;
+        pill.setText(label);
+        pill.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        int s = Math.round(16 * density), e = Math.round(20 * density);
+        pill.setPaddingRelative(s, 0, e, 0);
+        pill.setCompoundDrawablePadding(Math.round(9 * density));
     }
 
     // ---- festive skin ------------------------------------------------------------------------------

@@ -9,9 +9,8 @@ import android.text.style.ReplacementSpan;
 import androidx.annotation.NonNull;
 
 /**
- * The green "VPN" capsule drawn inside the network pill while a VPN is up: a lock and the word VPN, dark on
- * green, so it reads on both the frosted and the focused (white) pill. With a VPN app configured and no VPN
- * up, the same capsule turns red, without the lock, so a dropped VPN is noticed.
+ * A coloured capsule drawn inside the network pill while a VPN is up (green with a lock) or down
+ * (red with a lock). In icon-only mode the text is omitted and only the lock inside the capsule is drawn.
  */
 final class VpnBadge extends ReplacementSpan {
 
@@ -23,15 +22,16 @@ final class VpnBadge extends ReplacementSpan {
     private final Drawable lock;
     private final float density;
     private final int fill, ink;
+    private final boolean iconOnly;
     private final RectF rect = new RectF();
 
-    /** @param lock the lock icon for the "up" badge, or null for the red "off" badge */
-    VpnBadge(Drawable lock, float density) {
-        this.fill = lock != null ? GREEN : RED;
-        this.ink = lock != null ? INK : INK_OFF;
+    VpnBadge(Drawable lock, float density, boolean up, boolean iconOnly) {
+        this.fill = up ? GREEN : RED;
+        this.ink = up ? INK : INK_OFF;
         this.lock = lock != null ? lock.mutate() : null;
-        if (this.lock != null) this.lock.setTint(ink);
+        if (this.lock != null) this.lock.setTint(this.ink);
         this.density = density;
+        this.iconOnly = iconOnly;
     }
 
     private float textSize(Paint p) {
@@ -48,11 +48,13 @@ final class VpnBadge extends ReplacementSpan {
 
     @Override
     public int getSize(@NonNull Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
+        if (iconOnly) {
+            return (int) (8 * density + 7 * density + lockSize(paint) + 7 * density);
+        }
         float old = paint.getTextSize();
         paint.setTextSize(textSize(paint));
         float w = paint.measureText(text, start, end);
         paint.setTextSize(old);
-        // margin + left pad + lock + gap + text + right pad
         return (int) (8 * density + 7 * density + lockSize(paint) + lockGap() + w + 9 * density);
     }
 
@@ -77,12 +79,14 @@ final class VpnBadge extends ReplacementSpan {
             lock.draw(c);
         }
 
-        paint.setColor(ink);
-        paint.setTextSize(textSize(paint));
-        Paint.FontMetrics fm = paint.getFontMetrics();
-        float ty = cy - (fm.ascent + fm.descent) / 2f;
-        c.drawText(text, start, end, lx + lockPx + lockGap(), ty, paint);
-        paint.setTextSize(base);
+        if (!iconOnly) {
+            paint.setColor(ink);
+            paint.setTextSize(textSize(paint));
+            Paint.FontMetrics fm = paint.getFontMetrics();
+            float ty = cy - (fm.ascent + fm.descent) / 2f;
+            c.drawText(text, start, end, lx + lockPx + lockGap(), ty, paint);
+            paint.setTextSize(base);
+        }
         paint.setColor(oldColor);
     }
 }
